@@ -5,7 +5,8 @@
 <h1 align="center">WUF — Windows USB Flasher</h1>
 
 <p align="center">
-  <strong>Create bootable Windows 10 &amp; 11 USB drives on macOS — Universal (Apple Silicon &amp; Intel), native SwiftUI, zero external tools required.</strong>
+  <strong>Create bootable Windows 10 &amp; 11 USB drives on macOS. 
+    Universal (Apple Silicon &amp; Intel), native SwiftUI, zero external tools required.</strong>
 </p>
 
 <p align="center">
