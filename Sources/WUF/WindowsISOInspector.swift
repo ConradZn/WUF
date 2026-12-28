@@ -131,7 +131,7 @@ enum WindowsISOInspector {
             .replacingOccurrences(of: "_", with: " ")
             .replacingOccurrences(of: "-", with: " ")
         var osName = "Windows"
-        if lowerHint.contains("win11") || lowerHint.contains("windows 11") || lowerHint.contains("windows11") || lowerHint.contains("24h2") || lowerHint.contains("25h2") || lowerHint.contains("23h2") || lowerHint.contains("22h2 11") {
+        if lowerHint.contains("win11") || lowerHint.contains("windows 11") || lowerHint.contains("windows11") || lowerHint.contains("27h2") || lowerHint.contains("27h1") || lowerHint.contains("26h2") || lowerHint.contains("26h1") || lowerHint.contains("25h2") || lowerHint.contains("24h2") || lowerHint.contains("23h2") || lowerHint.contains("22h2 11") {
             osName = "Windows 11"
         } else if lowerHint.contains("win10") || lowerHint.contains("windows 10") || lowerHint.contains("windows10") {
             osName = "Windows 10"
