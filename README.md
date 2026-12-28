@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://conradzn.github.io/WUF/"><strong>Website</strong></a> ·
   <a href="https://github.com/ConradZn/WUF/releases/latest">Download v1.0</a> ·
-  <a href="#quick-install-zero-quarantine-on-tahoe">Quick Install</a> ·
+  <a href="#quick-install-zero-quarantine-on-tahoe--golden-gate">Quick Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from Source</a>
 </p>
@@ -23,20 +23,20 @@
 
 ## Why WUF?
 
-Older Windows USB creators for macOS often break on **macOS 26 Tahoe** with *"App is damaged"* / Gatekeeper quarantine errors (forcing users to manually hunt down `xattr -dr com.apple.quarantine` and `codesign --force --deep --sign -`), require legacy Rosetta or external tools to handle `install.wim` files over 4 GB, and use dated interfaces.
+Older Windows USB creators for macOS often break on **macOS 26 Tahoe** and **macOS 27 Golden Gate** with *"App is damaged"* / Gatekeeper quarantine errors (forcing users to manually hunt down `xattr -dr com.apple.quarantine` and `codesign --force --deep --sign -`), require legacy Rosetta or external tools to handle `install.wim` files over 4 GB, and use dated interfaces.
 
-**WUF** is written from scratch in pure SwiftUI + AppKit for **macOS 13 Ventura through macOS 26 Tahoe** as a **Universal Binary (`arm64` + `x86_64`)**:
+**WUF** is written from scratch in pure SwiftUI + AppKit for **macOS 13 Ventura through macOS 27 Golden Gate** as a **Universal Binary (`arm64` + `x86_64`)**:
 
-- **Zero Tahoe quarantine friction:** Deep-signed universal release bundle + 1-line Terminal installer (`curl`) that installs cleanly into `/Applications` without browser `com.apple.quarantine`.
+- **Zero quarantine friction on Tahoe & Golden Gate:** Deep-signed universal release bundle + 1-line Terminal installer (`curl`) that installs cleanly into `/Applications` without browser `com.apple.quarantine`.
 - **Handles > 4 GB `install.wim` out of the box (100% FAT32 + Secure Boot):** Default **FAT32 + Auto-Split** mode automatically splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required) — works on every UEFI PC with Secure Boot enabled, including Windows 11 24H2 / 25H2. Also includes UEFI Dual-Partition (FAT32 + ExFAT) and Single ExFAT modes.
 - **Built-in Windows 11 `autounattend.xml` generator:** Toggle TPM 2.0 / Secure Boot / RAM / CPU bypass, skip Microsoft Account (`BypassNRO` local account), disable automatic BitLocker encryption, skip telemetry/OOBE prompts, or pre-create a local Administrator user — with a live XML preview before flashing.
 - **ISO Inspector & SHA-256:** Drag and drop any Windows `.iso` to automatically detect OS version, architecture (`x64` / `ARM64`), `install.wim` size, UEFI boot files, and verify SHA-256.
 - **Safe USB-only drive picker:** Hard-blocks internal Mac SSDs and virtual disk images so you can never wipe your system drive by mistake.
-- **Native macOS 26 UI & 16 languages:** Adaptive Light & Dark Mode, live MB/s transfer progress, and automatic language detection.
+- **Native Liquid Glass UI & 16 languages:** Built for macOS Tahoe & Golden Gate with adaptive Light & Dark Mode, live MB/s transfer progress, and automatic language detection.
 
 ---
 
-## Quick Install (Zero Quarantine on Tahoe)
+## Quick Install (Zero Quarantine on Tahoe & Golden Gate)
 
 Install directly to `/Applications/WUF.app` without Safari/Chrome quarantine warnings:
 

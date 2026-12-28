@@ -136,7 +136,7 @@ if [ -f "${ASSETS_DIR}/wimlib-imagex" ]; then
   chmod +x "${RES_DIR}/wimlib-imagex"
 fi
 
-echo "==> Clean deep ad-hoc code signing (macOS 13–26 Tahoe compatible)..."
+echo "==> Clean deep ad-hoc code signing (macOS 13–27 Golden Gate compatible)..."
 xattr -cr "${APP_DIR}" 2>/dev/null || true
 if [ -f "${RES_DIR}/wimlib-imagex" ]; then
   codesign --force --sign - "${RES_DIR}/wimlib-imagex"
