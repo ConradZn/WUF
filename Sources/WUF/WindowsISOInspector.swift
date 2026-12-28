@@ -126,11 +126,14 @@ enum WindowsISOInspector {
         }
 
         // Heuristic Windows version detection from filename / label / install.wim XML header
-        let lowerHint = (isoURL.lastPathComponent + " " + volumeLabel).lowercased()
+        let lowerHint = (isoURL.lastPathComponent + " " + volumeLabel)
+            .lowercased()
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
         var osName = "Windows"
-        if lowerHint.contains("win11") || lowerHint.contains("windows 11") || lowerHint.contains("windows11") || lowerHint.contains("24h2") || lowerHint.contains("25h2") || lowerHint.contains("23h2") || lowerHint.contains("22h2_11") {
+        if lowerHint.contains("win11") || lowerHint.contains("windows 11") || lowerHint.contains("windows11") || lowerHint.contains("24h2") || lowerHint.contains("25h2") || lowerHint.contains("23h2") || lowerHint.contains("22h2 11") {
             osName = "Windows 11"
-        } else if lowerHint.contains("win10") || lowerHint.contains("windows 10") || lowerHint.contains("windows10") || lowerHint.contains("cccoma") {
+        } else if lowerHint.contains("win10") || lowerHint.contains("windows 10") || lowerHint.contains("windows10") {
             osName = "Windows 10"
         } else if lowerHint.contains("win7") || lowerHint.contains("windows 7") {
             osName = "Windows 7"
@@ -138,6 +141,8 @@ enum WindowsISOInspector {
             osName = "Windows 8.1"
         } else if let mi = mainInstall, let wimGuess = sniffWimOSName(at: mi) {
             osName = wimGuess
+        } else if lowerHint.contains("cccoma") {
+            osName = "Windows 10 / 11"
         }
 
         var fileCount = 0

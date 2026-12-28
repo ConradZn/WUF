@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/main.png" width="820" alt="WUF — Windows USB Flasher on macOS" />
+  <img src="docs/screenshots/flash-live.png" width="820" alt="WUF — Windows USB Flasher on macOS" />
 </p>
 
 ## Why WUF?

@@ -580,9 +580,11 @@ struct WUFMainView: View {
 
     private func pill(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+            .font(.system(size: 10, weight: .medium, design: .monospaced))
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(color)
-            .padding(.horizontal, 7)
+            .padding(.horizontal, 6.5)
             .padding(.vertical, 2)
             .background(Capsule().fill(color.opacity(0.14)))
     }
