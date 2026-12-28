@@ -130,8 +130,17 @@ EOF
 
 plutil -lint "${APP_DIR}/Contents/Info.plist" >/dev/null
 
+if [ -f "${ASSETS_DIR}/wimlib-imagex" ]; then
+  echo "==> Bundling Universal wimlib-imagex inside Contents/Resources..."
+  cp "${ASSETS_DIR}/wimlib-imagex" "${RES_DIR}/wimlib-imagex"
+  chmod +x "${RES_DIR}/wimlib-imagex"
+fi
+
 echo "==> Clean deep ad-hoc code signing (macOS 13–26 Tahoe compatible)..."
 xattr -cr "${APP_DIR}" 2>/dev/null || true
+if [ -f "${RES_DIR}/wimlib-imagex" ]; then
+  codesign --force --sign - "${RES_DIR}/wimlib-imagex"
+fi
 codesign --force --deep --sign - --identifier "${BUNDLE_ID}" "${APP_DIR}"
 codesign --verify --deep --strict "${APP_DIR}"
 

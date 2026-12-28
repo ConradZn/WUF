@@ -229,7 +229,7 @@
           </div>
           <div class="point">
             <h3 data-i18n="ft_1">No 4 GB install.wim limit</h3>
-            <p data-i18n="fd_1">Default UEFI Dual-Partition mode writes a FAT32 boot volume and an ExFAT data volume for the full untouched install.wim with zero external tools.</p>
+            <p data-i18n="fd_1">Default FAT32 Auto-Split mode automatically slices &gt;4 GB install.wim files into native .swm chunks using bundled wimlib — 100% UEFI &amp; Secure Boot compatible on Windows 11 24H2/25H2.</p>
           </div>
           <div class="point">
             <h3 data-i18n="ft_2">Windows 11 autounattend.xml</h3>
@@ -259,7 +259,7 @@
           </div>
           <div class="qa-item">
             <h3 data-i18n="fq_1">Do I need wimlib or Homebrew?</h3>
-            <p data-i18n="fa_1">No. UEFI Dual-Partition mode works out of the box with zero extra tools. You only need wimlib if you manually select Single FAT32 Split mode for an older motherboard.</p>
+            <p data-i18n="fa_1">No. WUF bundles a standalone Universal wimlib-imagex binary right inside the app, so FAT32 auto-splitting works out of the box with zero extra installs.</p>
           </div>
           <div class="qa-item">
             <h3 data-i18n="fq_2">Does it work on both Apple Silicon and Intel Macs?</h3>
@@ -351,13 +351,13 @@
         heroSub: "Create bootable Windows 10 and 11 USB drives on Apple Silicon and Intel Macs, with built-in Windows 11 bypasses and no 4 GB file limit.",
         ctaPrimary: "Download WUF", featTitle: "What it does", faqTitle: "Questions",
         ft_0: "Works cleanly on macOS Tahoe", fd_0: "Deep-signed Universal Binary for Apple Silicon and Intel, plus a one-line curl installer that skips browser quarantine warnings.",
-        ft_1: "No 4 GB install.wim limit", fd_1: "Default UEFI Dual-Partition mode writes a FAT32 boot volume and an ExFAT data volume for the full untouched install.wim with zero external tools.",
+        ft_1: "No 4 GB install.wim limit", fd_1: "Default FAT32 Auto-Split mode automatically slices >4 GB install.wim files into native .swm chunks using bundled wimlib — 100% UEFI & Secure Boot compatible on Windows 11 24H2/25H2.",
         ft_2: "Windows 11 autounattend.xml", fd_2: "Bypass TPM 2.0, Secure Boot, RAM, and CPU checks, skip Microsoft Account login, disable automatic BitLocker, or pre-create a local account.",
         ft_3: "ISO inspector & SHA-256", fd_3: "Drop any Windows ISO to inspect edition, architecture (x64 / ARM64), install.wim size, and verify SHA-256 before writing.",
         ft_4: "Internal drives are protected", fd_4: "Lists only external physical USB drives so you can never format your Mac’s internal SSD by accident.",
         ft_5: "Pure SwiftUI & 16 languages", fd_5: "Lightweight native macOS app with live MB/s transfer speed, adaptive Light & Dark mode, and 16 languages.",
         fq_0: "Why use the curl command on macOS Tahoe?", fa_0: "Browsers attach com.apple.quarantine to every downloaded DMG or ZIP. Installing via Terminal downloads the exact same GitHub Release without quarantine, so it opens immediately.",
-        fq_1: "Do I need wimlib or Homebrew?", fa_1: "No. UEFI Dual-Partition mode works out of the box with zero extra tools. You only need wimlib if you manually select Single FAT32 Split mode for an older motherboard.",
+        fq_1: "Do I need wimlib or Homebrew?", fa_1: "No. WUF bundles a standalone Universal wimlib-imagex binary right inside the app, so FAT32 auto-splitting works out of the box with zero extra installs.",
         fq_2: "Does it work on both Apple Silicon and Intel Macs?", fa_2: "Yes. WUF ships as a Universal Binary (arm64 + x86_64) supporting macOS 13 Ventura through macOS 26 Tahoe.",
         supportMe: "Support me", dlThanks: "<strong>Thanks for downloading WUF.</strong> Free and open-source. If it helps, you can buy me a coffee."
       },
@@ -366,13 +366,13 @@
         heroSub: "Vytvářej bootovací Windows 10 a 11 USB flashky na Apple Silicon i Intel Macu. S obejitím požadavků Windows 11 a bez 4GB limitu.",
         ctaPrimary: "Stáhnout WUF", featTitle: "Co umí", faqTitle: "Časté dotazy",
         ft_0: "Funguje čistě na macOS Tahoe", fd_0: "Podepsaná Universal binárka pro Apple Silicon i Intel plus jednořádková instalace přes curl bez karantény z prohlížeče.",
-        ft_1: "Bez 4GB limitu pro install.wim", fd_1: "Výchozí režim UEFI Dual-Partition vytvoří FAT32 boot oddíl a ExFAT oddíl pro celý netknutý install.wim bez jakýchkoliv externích nástrojů.",
+        ft_1: "Bez 4GB limitu pro install.wim", fd_1: "Výchozí režim FAT32 Auto-Split automaticky rozdělí install.wim nad 4 GB do nativních .swm souborů pomocí vestavěného wimlib — 100% UEFI a Secure Boot kompatibilní pro Windows 11 24H2/25H2.",
         ft_2: "Windows 11 autounattend.xml", fd_2: "Obejdi TPM 2.0, Secure Boot, RAM i CPU, přeskoč Microsoft účet, vypni automatický BitLocker nebo předvyplň lokální účet.",
         ft_3: "ISO inspektor a SHA-256", fd_3: "Přetáhni Windows ISO a hned uvidíš edici, architekturu (x64 / ARM64), velikost install.wim i kontrolu SHA-256.",
         ft_4: "Interní disky jsou chráněné", fd_4: "Zobrazuje výhradně externí fyzické USB flashky, takže si nikdy omylem nesmažeš systémový disk Macu.",
         ft_5: "Čistý SwiftUI a 16 jazyků", fd_5: "Lehká nativní aplikace pro macOS s živou rychlostí zápisu v MB/s, světlým/tmavým režimem a 16 jazyky.",
         fq_0: "Proč použít příkaz curl na macOS Tahoe?", fa_0: "Prohlížeč přidá každému staženému DMG/ZIP příznak com.apple.quarantine. Instalace přes Terminál stáhne stejný GitHub Release bez karantény a appka se otevře hned.",
-        fq_1: "Potřebuju wimlib nebo Homebrew?", fa_1: "Ne. Výchozí režim UEFI Dual-Partition funguje rovnou bez dalších nástrojů. wimlib potřebuješ jen při ručním výběru staršího režimu Single FAT32 Split.",
+        fq_1: "Potřebuju wimlib nebo Homebrew?", fa_1: "Ne. WUF má vestavěný Universal wimlib-imagex přímo uvnitř aplikace, takže rozdělení na FAT32 funguje hned bez doinstalovávání čehokoliv.",
         fq_2: "Funguje na Apple Silicon i Intel Macu?", fa_2: "Ano. WUF je Universal Binary (arm64 + x86_64) pro macOS 13 Ventura až macOS 26 Tahoe.",
         supportMe: "Podpořit mě", dlThanks: "<strong>Díky za stažení WUF.</strong> Zdarma a open-source. Pokud ti pomáhá, můžeš mi koupit kafe."
       },

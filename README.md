@@ -28,7 +28,7 @@ Older Windows USB creators for macOS often break on **macOS 26 Tahoe** with *"Ap
 **WUF** is written from scratch in pure SwiftUI + AppKit for **macOS 13 Ventura through macOS 26 Tahoe** as a **Universal Binary (`arm64` + `x86_64`)**:
 
 - **Zero Tahoe quarantine friction:** Deep-signed universal release bundle + 1-line Terminal installer (`curl`) that installs cleanly into `/Applications` without browser `com.apple.quarantine`.
-- **Handles > 4 GB `install.wim` with zero extra tools:** Default **UEFI Dual-Partition** mode creates a 1.5 GB FAT32 UEFI boot volume (`WUFBOOT`) plus an ExFAT data volume (`WUFDATA`) for the untouched full `install.wim` / `install.esd`. Also supports Single FAT32 (`wimlib-imagex` split) and Single ExFAT.
+- **Handles > 4 GB `install.wim` out of the box (100% FAT32 + Secure Boot):** Default **FAT32 + Auto-Split** mode automatically splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required) — works on every UEFI PC with Secure Boot enabled, including Windows 11 24H2 / 25H2. Also includes UEFI Dual-Partition (FAT32 + ExFAT) and Single ExFAT modes.
 - **Built-in Windows 11 `autounattend.xml` generator:** Toggle TPM 2.0 / Secure Boot / RAM / CPU bypass, skip Microsoft Account (`BypassNRO` local account), disable automatic BitLocker encryption, skip telemetry/OOBE prompts, or pre-create a local Administrator user — with a live XML preview before flashing.
 - **ISO Inspector & SHA-256:** Drag and drop any Windows `.iso` to automatically detect OS version, architecture (`x64` / `ARM64`), `install.wim` size, UEFI boot files, and verify SHA-256.
 - **Safe USB-only drive picker:** Hard-blocks internal Mac SSDs and virtual disk images so you can never wipe your system drive by mistake.
@@ -65,3 +65,5 @@ Produces a verified Universal Binary (`x86_64` + `arm64`) at `build/WUF.app`, pl
 ## License
 
 MIT © 2026 [ConradZn](https://github.com/ConradZn)
+
+*Bundles standalone [`wimlib-imagex`](https://wimlib.net/) (LGPL-3.0) for > 4 GB FAT32 `install.wim` splitting.*

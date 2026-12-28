@@ -4,14 +4,21 @@ import UniformTypeIdentifiers
 
 @MainActor
 final class WUFStore: ObservableObject {
-    @Published var lang: WUFLang = WUFLang.detectSystem()
+    @Published var lang: WUFLang = {
+        let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: "--lang"), idx + 1 < args.count,
+           let forced = WUFLang(rawValue: args[idx + 1].lowercased()) {
+            return forced
+        }
+        return WUFLang.detectSystem()
+    }()
     @Published var drives: [USBDrive] = []
     @Published var selectedDriveID: String?
     @Published var isoInfo: WindowsISOInfo?
     @Published var isInspectingISO = false
     @Published var isoError: String?
 
-    @Published var partitionMode: USBPartitionMode = .uefiDual
+    @Published var partitionMode: USBPartitionMode = .fat32Split
     @Published var tweaks = WindowsTweaksConfig()
     @Published var wimlibAvailable = false
 

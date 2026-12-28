@@ -427,9 +427,9 @@ struct WUFMainView: View {
 
     private var partitionsPane: some View {
         VStack(alignment: .leading, spacing: 14) {
-            modeOption(.uefiDual, title: t.modeDualTitle, desc: t.modeDualDesc, badge: "No tools needed")
-            modeOption(.fat32Split, title: t.modeFAT32Title, desc: t.modeFAT32Desc, badge: store.wimlibAvailable ? "wimlib ready" : "brew install wimlib")
-            modeOption(.exfatSingle, title: t.modeExFATTitle, desc: t.modeExFATDesc, badge: "Single ExFAT")
+            modeOption(.fat32Split, title: t.modeFAT32Title, desc: t.modeFAT32Desc, badge: store.wimlibAvailable ? "Built-in · Secure Boot" : "brew install wimlib")
+            modeOption(.uefiDual, title: t.modeDualTitle, desc: t.modeDualDesc, badge: "FAT32 + ExFAT")
+            modeOption(.exfatSingle, title: t.modeExFATTitle, desc: t.modeExFATDesc, badge: "ExFAT only")
         }
     }
 
@@ -541,10 +541,14 @@ struct WUFMainView: View {
     }
 
     private func toggleRow(_ label: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            Text(label).font(.system(size: 13))
+        HStack {
+            Text(label)
+                .font(.system(size: 13))
+            Spacer(minLength: 16)
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
         }
-        .toggleStyle(.switch)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }
