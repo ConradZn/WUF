@@ -50,9 +50,9 @@ final class FlashCancellation: @unchecked Sendable {
 enum USBFlasherEngine {
     static func findWimlib() -> String? {
         let candidates = [
+            Bundle.main.resourcePath.map { "\($0)/wimlib-imagex" } ?? "",
             "/opt/homebrew/bin/wimlib-imagex",
-            "/usr/local/bin/wimlib-imagex",
-            Bundle.main.resourcePath.map { "\($0)/wimlib-imagex" } ?? ""
+            "/usr/local/bin/wimlib-imagex"
         ]
         for c in candidates where !c.isEmpty && FileManager.default.isExecutableFile(atPath: c) {
             return c
@@ -185,11 +185,18 @@ enum USBFlasherEngine {
                 try fm.createDirectory(at: dstSources, withIntermediateDirectories: true)
                 let dstSwm = dstSources.appendingPathComponent("install.swm")
                 onLog("Splitting \(srcWim.lastPathComponent) (>4 GB) into 3.8 GB .swm chunks via wimlib-imagex…")
-                onProgress(FlashProgress(fraction: 0.72, statusText: "Splitting install.wim for FAT32…", bytesCopied: copied, totalBytes: totalBytes, speedMBps: 0))
-                let (wCode, _, wErr) = runProcess(wimlib, ["split", srcWim.path, dstSwm.path, "3800"])
-                guard wCode == 0 else {
-                    throw USBFlasherError.copyFailed("wimlib-imagex split failed: \(wErr)")
-                }
+                try runWimSplitWithProgress(
+                    wimlib: wimlib,
+                    srcWim: srcWim,
+                    dstSwm: dstSwm,
+                    dstSources: dstSources,
+                    baseCopied: copied,
+                    wimSize: iso.installImageSizeBytes,
+                    totalBytes: totalBytes,
+                    cancelToken: cancelToken,
+                    onProgress: onProgress
+                )
+                copied += iso.installImageSizeBytes
                 onLog("Split install.swm completed.")
             }
 
@@ -318,6 +325,137 @@ enum USBFlasherEngine {
                     ))
                 }
             }
+        }
+    }
+
+    private static func runWimSplitWithProgress(
+        wimlib: String,
+        srcWim: URL,
+        dstSwm: URL,
+        dstSources: URL,
+        baseCopied: UInt64,
+        wimSize: UInt64,
+        totalBytes: UInt64,
+        cancelToken: FlashCancellation,
+        onProgress: @escaping @Sendable (FlashProgress) -> Void
+    ) throws {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: wimlib)
+        p.arguments = ["split", srcWim.path, dstSwm.path, "3800"]
+        let outPipe = Pipe()
+        let errPipe = Pipe()
+        p.standardOutput = outPipe
+        p.standardError = errPipe
+
+        // Drain stdout/stderr concurrently so pipe buffers never block wimlib
+        let errLock = NSLock()
+        var errBuffer = Data()
+        DispatchQueue.global(qos: .utility).async {
+            _ = outPipe.fileHandleForReading.readDataToEndOfFile()
+        }
+        DispatchQueue.global(qos: .utility).async {
+            let data = errPipe.fileHandleForReading.readDataToEndOfFile()
+            errLock.lock()
+            errBuffer = data
+            errLock.unlock()
+        }
+
+        do {
+            try p.run()
+        } catch {
+            throw USBFlasherError.copyFailed("Failed to launch wimlib-imagex: \(error.localizedDescription)")
+        }
+
+        let fm = FileManager.default
+        let splitStart = Date()
+        let wimTotalGB = Double(max(1, wimSize)) / 1_000_000_000.0
+        var prevBytes: UInt64 = 0
+        var prevTime = splitStart
+        var smoothSpeedMBps: Double = 0
+
+        let initFrac = 0.08 + 0.88 * (Double(baseCopied) / Double(max(1, totalBytes)))
+        onProgress(FlashProgress(
+            fraction: min(0.95, initFrac),
+            statusText: String(format: "Splitting %@ (0.0 / %.1f GB)…", srcWim.lastPathComponent, wimTotalGB),
+            bytesCopied: baseCopied,
+            totalBytes: totalBytes,
+            speedMBps: 0
+        ))
+
+        while p.isRunning {
+            if cancelToken.isCancelled {
+                p.terminate()
+                p.waitUntilExit()
+                throw USBFlasherError.cancelled
+            }
+
+            Thread.sleep(forTimeInterval: 0.5)
+
+            var swmBytes: UInt64 = 0
+            var activePart = "install.swm"
+            var partCount = 0
+            if let items = try? fm.contentsOfDirectory(at: dstSources, includingPropertiesForKeys: [.fileSizeKey], options: []) {
+                let swms = items
+                    .filter {
+                        let name = $0.lastPathComponent.lowercased()
+                        return name.hasPrefix("install") && name.hasSuffix(".swm")
+                    }
+                    .sorted { $0.lastPathComponent < $1.lastPathComponent }
+                partCount = swms.count
+                if let last = swms.last {
+                    activePart = last.lastPathComponent
+                }
+                for u in swms {
+                    if let sz = (try? u.resourceValues(forKeys: [.fileSizeKey]))?.fileSize, sz > 0 {
+                        swmBytes += UInt64(sz)
+                    }
+                }
+            }
+
+            let now = Date()
+            let dt = now.timeIntervalSince(prevTime)
+            if dt >= 0.4 {
+                if swmBytes > prevBytes {
+                    let instSpeed = (Double(swmBytes - prevBytes) / 1_048_576.0) / dt
+                    smoothSpeedMBps = smoothSpeedMBps > 0.05 ? (smoothSpeedMBps * 0.65 + instSpeed * 0.35) : instSpeed
+                } else {
+                    let elapsed = max(0.5, now.timeIntervalSince(splitStart))
+                    let avg = (Double(swmBytes) / 1_048_576.0) / elapsed
+                    if avg > 0.05 { smoothSpeedMBps = avg }
+                }
+                prevBytes = swmBytes
+                prevTime = now
+            }
+
+            let clampedSwm = min(swmBytes, wimSize)
+            let combinedCopied = baseCopied + clampedSwm
+            let frac = 0.08 + 0.88 * (Double(combinedCopied) / Double(max(1, totalBytes)))
+            let writtenGB = Double(clampedSwm) / 1_000_000_000.0
+            let status: String
+            if partCount > 0 {
+                status = String(format: "Splitting %@ → %@ (%.1f / %.1f GB)…", srcWim.lastPathComponent, activePart, writtenGB, wimTotalGB)
+            } else {
+                status = String(format: "Splitting %@ (%.1f / %.1f GB)…", srcWim.lastPathComponent, writtenGB, wimTotalGB)
+            }
+
+            onProgress(FlashProgress(
+                fraction: min(0.96, frac),
+                statusText: status,
+                bytesCopied: combinedCopied,
+                totalBytes: totalBytes,
+                speedMBps: smoothSpeedMBps
+            ))
+        }
+
+        p.waitUntilExit()
+        if cancelToken.isCancelled {
+            throw USBFlasherError.cancelled
+        }
+        guard p.terminationStatus == 0 else {
+            errLock.lock()
+            let errStr = String(data: errBuffer, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "exit code \(p.terminationStatus)"
+            errLock.unlock()
+            throw USBFlasherError.copyFailed("wimlib-imagex split failed: \(errStr)")
         }
     }
 
