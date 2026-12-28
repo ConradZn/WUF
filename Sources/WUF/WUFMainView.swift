@@ -64,7 +64,7 @@ struct WUFMainView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("WUF")
                             .font(.system(size: 16, weight: .bold))
-                        Text("v1.0 · \(t.appSubtitle)")
+                        Text("v1.0 · USB Flasher")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -117,7 +117,7 @@ struct WUFMainView: View {
             .navigationSplitViewColumnWidth(min: 215, ideal: 230, max: 260)
         } detail: {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 14) {
                     switch selection ?? .flash {
                     case .flash: flashPane
                     case .tweaks: tweaksPane
@@ -125,7 +125,8 @@ struct WUFMainView: View {
                     case .log: logPane
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle(sectionTitle)
@@ -141,7 +142,7 @@ struct WUFMainView: View {
                 }
             }
         }
-        .frame(minWidth: 740, minHeight: 520)
+        .frame(minWidth: 720, minHeight: 420)
         .confirmationDialog(
             t.eraseConfirmTitle,
             isPresented: $showEraseConfirm,
@@ -173,7 +174,7 @@ struct WUFMainView: View {
     // MARK: - 1. Flash USB Pane
 
     private var flashPane: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             // ISO Dropzone & Inspector
             VStack(alignment: .leading, spacing: 6) {
                 Text(t.isoSection)
@@ -386,13 +387,13 @@ struct WUFMainView: View {
     // MARK: - 2. Windows 11 Tweaks Pane
 
     private var tweaksPane: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(t.tweaksTitle)
                 .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(.secondary)
 
             SettingsCard(padding: 0) {
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     toggleRow(t.bypassHardware, isOn: $store.tweaks.bypassWin11Hardware)
                     Divider().padding(.leading, 14)
                     toggleRow(t.bypassMSA, isOn: $store.tweaks.bypassMicrosoftAccount)
@@ -404,13 +405,14 @@ struct WUFMainView: View {
                     HStack {
                         Text(t.localUserLabel)
                             .font(.system(size: 13))
-                        Spacer()
+                        Spacer(minLength: 16)
                         TextField("e.g. Radek", text: $store.tweaks.localUsername)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 170)
                     }
+                    .frame(maxWidth: .infinity)
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 9)
                 }
             }
 
@@ -512,32 +514,54 @@ struct WUFMainView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .textSelection(.enabled)
                     }
-                    .frame(height: 280)
+                    .frame(height: 220)
                 }
             }
         }
     }
 
     private var xmlPreviewSheet: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let xml = UnattendGenerator.generateXML(config: store.tweaks, architecture: store.isoInfo?.architecture ?? "x64")
+        return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("autounattend.xml")
-                    .font(.system(size: 15, weight: .bold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("autounattend.xml")
+                        .font(.system(size: 15, weight: .bold))
+                    Text("Placed in USB root for Windows Setup")
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                }
                 Spacer()
+                Button("Copy XML") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(xml, forType: .string)
+                }
+                .buttonStyle(.bordered)
                 Button("Done") { showXMLSheet = false }
+                    .buttonStyle(.borderedProminent)
+                    .tint(cyanAccent)
                     .keyboardShortcut(.cancelAction)
             }
-            ScrollView {
-                Text(UnattendGenerator.generateXML(config: store.tweaks, architecture: store.isoInfo?.architecture ?? "x64"))
+            ScrollView([.vertical, .horizontal]) {
+                Text(xml)
                     .font(.system(size: 11.5, design: .monospaced))
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: true, vertical: false)
                     .textSelection(.enabled)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(nsColor: .textBackgroundColor))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 0.75)
+            )
         }
         .padding(18)
-        .frame(width: 620, height: 460)
+        .frame(width: 680, height: 400)
     }
 
     private func toggleRow(_ label: String, isOn: Binding<Bool>) -> some View {
@@ -549,8 +573,9 @@ struct WUFMainView: View {
                 .labelsHidden()
                 .toggleStyle(.switch)
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.vertical, 9)
     }
 
     private func pill(_ text: String, color: Color) -> some View {
