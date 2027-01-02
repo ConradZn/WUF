@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-macos.png" width="112" height="112" alt="WUF Icon" />
+  <img src="assets/icon-macos.png?v=20" width="112" height="112" alt="WUF Icon" />
 </p>
 
 <h1 align="center">WUF — Windows USB Flasher</h1>
