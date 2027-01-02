@@ -93,9 +93,14 @@ enum USBFlasherEngine {
         onLog("Formatting /dev/\(drive.deviceID) (\(drive.mediaName)) using \(mode.rawValue)…")
         onProgress(FlashProgress(fraction: 0.06, statusText: "Partitioning \(drive.mediaName)…", bytesCopied: 0, totalBytes: iso.fileSizeBytes, speedMBps: 0))
 
+        // Automatically choose FAT32 (MBR + wimlib auto-split for >4 GB install.wim — 100% UEFI & Secure Boot).
+        // Only fall back to ExFAT if the ISO contains a solid >4 GB install.esd (which wimlib cannot split).
+        let isSolidOversizedESD = iso.needsSplitForFAT32 && (iso.installImageName?.lowercased().hasSuffix(".esd") == true)
+        let effectiveMode: USBPartitionMode = isSolidOversizedESD ? .exfatSingle : .fat32Split
+
         let useGPTNoEFI = drive.sizeBytes > 2_199_023_255_552
         let diskCmd: String
-        switch mode {
+        switch effectiveMode {
         case .fat32Split:
             if useGPTNoEFI {
                 diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil eraseDisk -noEFI MS-DOS WUFWIN GPT /dev/\(drive.deviceID)"
@@ -109,7 +114,7 @@ enum USBFlasherEngine {
                 diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil eraseDisk ExFAT WUFWIN MBR /dev/\(drive.deviceID)"
             }
         }
-        onLog("[Start] Formatting /dev/\(drive.deviceID) (\(mode == .fat32Split ? "FAT32" : "ExFAT"), \(useGPTNoEFI ? "GPT -noEFI" : "MBR"))…")
+        onLog("[Start] Formatting /dev/\(drive.deviceID) (\(effectiveMode == .fat32Split ? "FAT32" : "ExFAT"), \(useGPTNoEFI ? "GPT -noEFI" : "MBR"))…")
 
         let osaScript = "do shell script \"\(diskCmd)\" with administrator privileges with prompt \"WUF needs administrator permission to format \(drive.mediaName) (/dev/\(drive.deviceID)).\""
         let (fmtCode, fmtOut, fmtErr) = runProcess("/usr/bin/osascript", ["-e", osaScript])
@@ -144,7 +149,7 @@ enum USBFlasherEngine {
 
         var copied: UInt64 = 0
 
-        switch mode {
+        switch effectiveMode {
         case .fat32Split:
             let shouldSplit = iso.needsSplitForFAT32
             let copyFiles = shouldSplit ? allFiles.filter { rel, _ in

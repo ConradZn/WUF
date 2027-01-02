@@ -136,21 +136,7 @@ struct WUFMainView: View {
             .font(.system(size: 12.5))
             .disabled(store.isFlashing)
 
-            // 4. File System Segmented Control (FAT32 | ExFAT)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(t.fileSystemSection)
-                    .font(.system(size: 12.5, weight: .semibold))
-
-                Picker("", selection: $store.partitionMode) {
-                    Text(t.fat32Label).tag(USBPartitionMode.fat32Split)
-                    Text(t.exfatLabel).tag(USBPartitionMode.exfatSingle)
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .disabled(store.isFlashing)
-            }
-
-            // 5. Live Log Box (WinDiskWriter-style)
+            // 4. Live Log Box (WinDiskWriter-style)
             ZStack(alignment: .topTrailing) {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -261,7 +247,7 @@ struct WUFMainView: View {
             }
         }
         .padding(18)
-        .frame(minWidth: 440, idealWidth: 460, maxWidth: 560, minHeight: 520, idealHeight: 560)
+        .frame(minWidth: 440, idealWidth: 460, maxWidth: 560, minHeight: 470, idealHeight: 500)
         .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
             guard !store.isFlashing, let first = providers.first else { return false }
             _ = first.loadObject(ofClass: URL.self) { url, _ in
