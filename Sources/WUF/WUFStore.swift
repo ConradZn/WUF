@@ -10,7 +10,7 @@ final class WUFStore: ObservableObject {
            let forced = WUFLang(rawValue: args[idx + 1].lowercased()) {
             return forced
         }
-        return WUFLang.detectSystem()
+        return .en
     }()
     @Published var drives: [USBDrive] = []
     @Published var selectedDriveID: String?

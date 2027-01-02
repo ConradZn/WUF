@@ -11,7 +11,7 @@ struct WUFApp: App {
             WUFMainView(store: store)
         }
         .windowStyle(.titleBar)
-        .defaultSize(width: 460, height: 500)
+        .defaultSize(width: 480, height: 530)
         .commands {
             CommandGroup(replacing: .newItem) {}
         }

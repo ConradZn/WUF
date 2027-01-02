@@ -2,6 +2,24 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
+private struct RufusCard<Content: View>: View {
+    var padding: CGFloat = 12
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        content()
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor).opacity(0.6))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 0.75)
+            )
+    }
+}
+
 struct WUFMainView: View {
     @ObservedObject var store: WUFStore
     @State private var isDropTargeted = false
@@ -9,140 +27,187 @@ struct WUFMainView: View {
     @State private var showDoneAlert = false
 
     private var t: WUFL10n { store.l10n }
-    private var accentBlue: Color { Color(red: 0.14, green: 0.64, blue: 1.0) }
+    private var accentBlue: Color { Color(red: 0.12, green: 0.58, blue: 1.0) }
+    private let donateURL = URL(string: "https://buymeacoffee.com/ieu8wenfjg")!
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            // 1. Windows Image
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(t.isoSection)
-                        .font(.system(size: 12.5, weight: .semibold))
-                    Spacer()
-                    if let iso = store.isoInfo {
-                        Text("\(iso.detectedOS) · \(iso.formattedISOSize)")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            // Compact Rufus-for-macOS Header
+            HStack(spacing: 10) {
+                if let icon = NSApp.applicationIconImage {
+                    Image(nsImage: icon)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 28, height: 28)
                 }
-
-                HStack(spacing: 8) {
-                    HStack(spacing: 7) {
-                        if store.isInspectingISO {
-                            ProgressView().controlSize(.small)
-                            Text(t.inspectingISO)
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                        } else if let iso = store.isoInfo {
-                            Image(systemName: "opticaldisc.fill")
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(accentBlue)
-                            Text(iso.url.path)
-                                .font(.system(size: 12))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        } else {
-                            Image(systemName: "arrow.down.doc")
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                            Text(t.dropISO)
-                                .font(.system(size: 12.5))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 10)
-                    .frame(height: 28)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("WUF")
+                        .font(.system(size: 15, weight: .bold))
+                    Text("v1.2")
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text("UEFI · MBR · FAT32 Auto-Split")
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
                     .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(Color(nsColor: .controlBackgroundColor).opacity(0.75))
+                        Capsule().fill(Color(nsColor: .controlBackgroundColor).opacity(0.8))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .stroke(isDropTargeted ? accentBlue : Color(nsColor: .separatorColor).opacity(0.65), lineWidth: isDropTargeted ? 1.5 : 0.75)
+                        Capsule().stroke(Color(nsColor: .separatorColor).opacity(0.5), lineWidth: 0.6)
                     )
-
-                    Button(t.chooseISO) { store.pickISOFile() }
-                        .frame(width: 78)
-                        .disabled(store.isFlashing)
-                }
-
-                if let err = store.isoError {
-                    Text(err)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.red)
-                        .lineLimit(2)
-                }
             }
 
-            // 2. Target Device
-            VStack(alignment: .leading, spacing: 6) {
-                Text(t.usbSection)
-                    .font(.system(size: 12.5, weight: .semibold))
+            // 1. Device + Boot Selection Card (Rufus top block)
+            RufusCard(padding: 12) {
+                VStack(alignment: .leading, spacing: 11) {
+                    // Device row
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(t.usbSection)
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(.secondary)
 
-                HStack(spacing: 8) {
-                    if store.drives.isEmpty {
-                        HStack(spacing: 6) {
-                            Image(systemName: "externaldrive.badge.questionmark")
-                                .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
-                            Text(t.noUSBFound)
-                                .font(.system(size: 12))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            Spacer(minLength: 0)
+                        HStack(spacing: 8) {
+                            if store.drives.isEmpty {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "externaldrive.badge.questionmark")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                    Text(t.noUSBFound)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 9)
+                                .frame(height: 27)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .fill(Color(nsColor: .textBackgroundColor).opacity(0.45))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                        .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 0.7)
+                                )
+                            } else {
+                                Picker("", selection: $store.selectedDriveID) {
+                                    ForEach(store.drives) { d in
+                                        Text(d.displayLabel).tag(Optional(d.id))
+                                    }
+                                }
+                                .labelsHidden()
+                                .frame(maxWidth: .infinity)
+                                .disabled(store.isFlashing)
+                            }
+
+                            Button(t.refreshDrives) { store.refreshDrives() }
+                                .frame(width: 78)
+                                .disabled(store.isFlashing)
                         }
-                        .padding(.horizontal, 10)
-                        .frame(height: 28)
-                        .background(
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(Color(nsColor: .controlBackgroundColor).opacity(0.55))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 0.75)
-                        )
-                    } else {
-                        Picker("", selection: $store.selectedDriveID) {
-                            ForEach(store.drives) { d in
-                                Text(d.displayLabel).tag(Optional(d.id))
+                    }
+
+                    Divider().opacity(0.6)
+
+                    // Boot selection (ISO) row
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text(t.isoSection)
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if let iso = store.isoInfo {
+                                Text("\(iso.detectedOS) · \(iso.formattedISOSize)")
+                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .foregroundStyle(accentBlue)
                             }
                         }
-                        .labelsHidden()
-                        .frame(maxWidth: .infinity)
-                        .disabled(store.isFlashing)
-                    }
 
-                    Button(t.refreshDrives) { store.refreshDrives() }
-                        .frame(width: 78)
-                        .disabled(store.isFlashing)
+                        HStack(spacing: 8) {
+                            HStack(spacing: 7) {
+                                if store.isInspectingISO {
+                                    ProgressView().controlSize(.small)
+                                    Text(t.inspectingISO)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                } else if let iso = store.isoInfo {
+                                    Image(systemName: "opticaldisc.fill")
+                                        .font(.system(size: 12.5))
+                                        .foregroundStyle(accentBlue)
+                                    Text(iso.fileName)
+                                        .font(.system(size: 12, weight: .medium))
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                } else {
+                                    Image(systemName: "arrow.down.doc")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                    Text(t.dropISO)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 9)
+                            .frame(height: 27)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(Color(nsColor: .textBackgroundColor).opacity(0.55))
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(isDropTargeted ? accentBlue : Color(nsColor: .separatorColor).opacity(0.6), lineWidth: isDropTargeted ? 1.5 : 0.7)
+                            )
+
+                            Button(t.chooseISO) { store.pickISOFile() }
+                                .frame(width: 78)
+                                .disabled(store.isFlashing)
+                        }
+
+                        if let err = store.isoError {
+                            Text(err)
+                                .font(.system(size: 11))
+                                .foregroundStyle(.red)
+                                .lineLimit(2)
+                        }
+                    }
                 }
             }
 
-            // 3. Minimal Windows 11 Checkboxes (WinDiskWriter-style)
-            VStack(alignment: .leading, spacing: 7) {
-                Toggle(t.bypassHardware, isOn: $store.tweaks.bypassWin11Hardware)
-                Toggle(t.bypassMSA, isOn: Binding(
-                    get: { store.tweaks.bypassMicrosoftAccount },
-                    set: {
-                        store.tweaks.bypassMicrosoftAccount = $0
-                        store.tweaks.skipPrivacyPrompts = $0
-                    }
-                ))
-                Toggle(t.disableBitLocker, isOn: $store.tweaks.disableBitLocker)
-            }
-            .toggleStyle(.checkbox)
-            .font(.system(size: 12.5))
-            .disabled(store.isFlashing)
+            // 2. Windows User Experience Card (Rufus checkboxes)
+            RufusCard(padding: 12) {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text(t.optionsHeader)
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .foregroundStyle(.secondary)
 
-            // 4. Live Log Box (WinDiskWriter-style)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle(t.bypassHardware, isOn: $store.tweaks.bypassWin11Hardware)
+                        Toggle(t.bypassMSA, isOn: Binding(
+                            get: { store.tweaks.bypassMicrosoftAccount },
+                            set: {
+                                store.tweaks.bypassMicrosoftAccount = $0
+                                store.tweaks.skipPrivacyPrompts = $0
+                            }
+                        ))
+                        Toggle(t.disableBitLocker, isOn: $store.tweaks.disableBitLocker)
+                    }
+                    .toggleStyle(.checkbox)
+                    .font(.system(size: 12.5))
+                    .disabled(store.isFlashing)
+                }
+            }
+
+            // 3. Live Log Console
             ZStack(alignment: .topTrailing) {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 3) {
                             if store.logs.isEmpty {
-                                Text("[Ready] Select a Windows ISO and USB drive to begin.")
+                                Text(t.readyLog)
                                     .foregroundStyle(.secondary)
                             } else {
                                 ForEach(Array(store.logs.enumerated()), id: \.offset) { idx, line in
@@ -163,14 +228,14 @@ struct WUFMainView: View {
                         }
                     }
                 }
-                .frame(minHeight: 130, maxHeight: .infinity)
+                .frame(minHeight: 112, maxHeight: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(Color(nsColor: .textBackgroundColor).opacity(0.65))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 0.75)
+                        .stroke(Color(nsColor: .separatorColor).opacity(0.55), lineWidth: 0.75)
                 )
 
                 if !store.logs.isEmpty {
@@ -188,11 +253,11 @@ struct WUFMainView: View {
                 }
             }
 
-            // 6. Progress Bar & Status Line
-            VStack(alignment: .leading, spacing: 6) {
+            // 4. Progress Status & Bar
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(statusLine)
-                        .font(.system(size: 12))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(store.flashError != nil ? .red : .secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -208,33 +273,8 @@ struct WUFMainView: View {
                     .tint(accentBlue)
             }
 
-            // 7. Start / Stop Button + Minimal Footer
-            HStack {
-                Text("WUF v1.2")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.tertiary)
-
-                Spacer()
-
-                if store.isFlashing {
-                    Button(t.stopButton, role: .destructive) {
-                        store.cancelFlash()
-                    }
-                    .controlSize(.large)
-                    .frame(minWidth: 130)
-                } else {
-                    Button(t.startButton) {
-                        showEraseConfirm = true
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(accentBlue)
-                    .controlSize(.large)
-                    .frame(minWidth: 130)
-                    .disabled(!store.canStartFlash)
-                }
-
-                Spacer()
-
+            // 5. Bottom Action Bar: [Language] [Donate]  <--->  [  BIG START  ]
+            HStack(spacing: 10) {
                 Picker("", selection: $store.lang) {
                     ForEach(WUFLang.allCases) { l in
                         Text(l.label).tag(l)
@@ -242,12 +282,61 @@ struct WUFMainView: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .controlSize(.small)
-                .frame(width: 92)
+                .frame(width: 104)
+
+                Button {
+                    NSWorkspace.shared.open(donateURL)
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "cup.and.saucer.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color(red: 1.0, green: 0.82, blue: 0.12))
+                        Text(t.donateLabel)
+                            .font(.system(size: 12, weight: .medium))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                }
+                .buttonStyle(.bordered)
+                .help("Buy Me a Coffee")
+
+                Spacer()
+
+                if store.isFlashing {
+                    Button(role: .destructive) {
+                        store.cancelFlash()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "stop.fill")
+                                .font(.system(size: 11.5))
+                            Text(t.stopButton)
+                                .font(.system(size: 14, weight: .semibold))
+                        }
+                        .frame(minWidth: 144, minHeight: 32)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                } else {
+                    Button {
+                        showEraseConfirm = true
+                    } label: {
+                        HStack(spacing: 7) {
+                            Image(systemName: "bolt.fill")
+                                .font(.system(size: 12.5))
+                            Text(t.startButton)
+                                .font(.system(size: 14, weight: .semibold))
+                        }
+                        .frame(minWidth: 144, minHeight: 32)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(accentBlue)
+                    .disabled(!store.canStartFlash)
+                }
             }
+            .padding(.top, 2)
         }
-        .padding(18)
-        .frame(minWidth: 440, idealWidth: 460, maxWidth: 560, minHeight: 470, idealHeight: 500)
+        .padding(16)
+        .frame(minWidth: 460, idealWidth: 480, maxWidth: 560, minHeight: 500, idealHeight: 530)
         .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
             guard !store.isFlashing, let first = providers.first else { return false }
             _ = first.loadObject(ofClass: URL.self) { url, _ in

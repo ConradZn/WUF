@@ -36,22 +36,22 @@ struct WUFL10n {
     let lang: WUFLang
     private func t(_ map: [WUFLang: String], en: String) -> String { map[lang] ?? en }
 
-    var isoSection: String { t([.cs: "Obraz Windows (ISO)", .sk: "Obraz Windows (ISO)", .de: "Windows-Abbild (ISO)", .fr: "Image Windows (ISO)", .es: "Imagen de Windows (ISO)", .pl: "Obraz Windows (ISO)"], en: "Windows Image") }
-    var dropISO: String { t([.cs: "Vyber nebo přetáhni .iso soubor…", .sk: "Vyber alebo pretiahni .iso súbor…", .de: ".iso-Datei wählen oder ablegen…", .fr: "Choisissez ou déposez un .iso…", .es: "Elige o arrastra un archivo .iso…", .pl: "Wybierz lub upuść plik .iso…"], en: "Choose or drop a Windows .iso…") }
-    var chooseISO: String { t([.cs: "Vybrat", .sk: "Vybrať", .de: "Wählen", .fr: "Choisir", .es: "Elegir", .pl: "Wybierz"], en: "Choose") }
+    var usbSection: String { t([.cs: "Zařízení (USB)", .sk: "Zariadenie (USB)", .de: "Laufwerk (USB)", .fr: "Périphérique (USB)", .es: "Dispositivo (USB)", .pl: "Urządzenie (USB)"], en: "Device") }
+    var isoSection: String { t([.cs: "Výběr bootu (Windows ISO)", .sk: "Výber bootu (Windows ISO)", .de: "Startart (Windows ISO)", .fr: "Type de démarrage (ISO)", .es: "Elección de arranque (ISO)", .pl: "Wybór bootowania (ISO)"], en: "Boot selection") }
+    var dropISO: String { t([.cs: "Vyber nebo přetáhni Windows .iso…", .sk: "Vyber alebo pretiahni Windows .iso…", .de: "Windows-.iso wählen oder ablegen…", .fr: "Choisissez ou déposez un .iso Windows…", .es: "Elige o arrastra un .iso de Windows…", .pl: "Wybierz lub upuść .iso Windows…"], en: "Select or drop a Windows .iso image…") }
+    var chooseISO: String { t([.cs: "Vybrat", .sk: "Vybrať", .de: "Auswahl", .fr: "Sélection", .es: "Seleccionar", .pl: "Wybierz"], en: "Select") }
     var inspectingISO: String { t([.cs: "Analyzuji ISO…", .sk: "Analyzujem ISO…", .de: "ISO wird geprüft…"], en: "Inspecting ISO…") }
 
-    var usbSection: String { t([.cs: "Cílový USB disk", .sk: "Cieľový USB disk", .de: "Zielgerät", .fr: "Périphérique cible", .es: "Dispositivo destino", .pl: "Urządzenie docelowe"], en: "Target Device") }
-    var noUSBFound: String { t([.cs: "Žádný externí USB disk (připoj flashku ≥ 8 GB)", .sk: "Žiadny externý USB disk (pripoj flashku ≥ 8 GB)", .de: "Kein USB-Laufwerk gefunden (≥ 8 GB)"], en: "No external USB drive found (plug in ≥ 8 GB)") }
+    var noUSBFound: String { t([.cs: "Žádný externí USB disk (připoj flashku ≥ 8 GB)", .sk: "Žiadny externý USB disk (pripoj flashku ≥ 8 GB)", .de: "Kein USB-Laufwerk gefunden (≥ 8 GB)"], en: "No external USB drive detected (≥ 8 GB)") }
     var refreshDrives: String { t([.cs: "Obnovit", .sk: "Obnoviť", .de: "Aktualisieren", .fr: "Actualiser", .es: "Actualizar", .pl: "Odśwież"], en: "Refresh") }
 
-    var fileSystemSection: String { t([.cs: "Souborový systém", .sk: "Súborový systém", .de: "Dateisystem", .fr: "Système de fichiers", .es: "Sistema de archivos", .pl: "System plików"], en: "File System") }
-    var fat32Label: String { t([.cs: "FAT32 (Auto-Split)", .sk: "FAT32 (Auto-Split)", .de: "FAT32 (Auto-Split)"], en: "FAT32 (Auto-Split)") }
-    var exfatLabel: String { "ExFAT" }
+    var optionsHeader: String { t([.cs: "Nastavení instalace Windows", .sk: "Nastavenie inštalácie Windows", .de: "Windows-Benutzererfahrung", .fr: "Expérience Windows", .es: "Experiencia de Windows", .pl: "Ustawienia instalacji Windows"], en: "Windows User Experience") }
+    var bypassHardware: String { t([.cs: "Odebrat požadavky Win 11 (TPM 2.0, Secure Boot, RAM, CPU)", .sk: "Odstrániť požiadavky Win 11 (TPM 2.0, Secure Boot, RAM, CPU)", .de: "Win-11-Anforderungen entfernen (TPM 2.0, Secure Boot, RAM, CPU)"], en: "Remove Win 11 requirements (TPM 2.0, Secure Boot, RAM, CPU)") }
+    var bypassMSA: String { t([.cs: "Přeskočit Microsoft účet a dotazníky soukromí (lokální účet)", .sk: "Preskočiť Microsoft účet a súkromie (lokálny účet)", .de: "Microsoft-Konto & Datenschutz überspringen (lokales Konto)"], en: "Skip Microsoft Account & privacy questions (local account)") }
+    var disableBitLocker: String { t([.cs: "Zakázat automatické BitLocker šifrování disku", .sk: "Zakázať automatické BitLocker šifrovanie disku", .de: "Automatische BitLocker-Verschlüsselung deaktivieren"], en: "Disable automatic BitLocker device encryption") }
 
-    var bypassHardware: String { t([.cs: "Obejít požadavky Windows 11 (TPM, Secure Boot, RAM, CPU)", .sk: "Obísť požiadavky Windows 11 (TPM, Secure Boot, RAM, CPU)", .de: "Windows 11 Anforderungen umgehen (TPM, Secure Boot, RAM, CPU)"], en: "Patch Windows 11 requirements (TPM, Secure Boot, RAM, CPU)") }
-    var bypassMSA: String { t([.cs: "Přeskočit Microsoft účet a dotazníky soukromí (lokální účet)", .sk: "Preskočiť Microsoft účet a súkromie (lokálny účet)", .de: "Microsoft-Konto & Datenschutz überspringen (lokales Konto)"], en: "Skip Microsoft Account & privacy prompts (local account)") }
-    var disableBitLocker: String { t([.cs: "Zakázat automatické BitLocker šifrování disku", .sk: "Zakázať automatické BitLocker šifrovanie disku", .de: "Automatische BitLocker-Verschlüsselung deaktivieren"], en: "Disable automatic BitLocker encryption") }
+    var readyLog: String { t([.cs: "[Připraveno] Vyber USB disk a Windows ISO obraz.", .sk: "[Pripravené] Vyber USB disk a Windows ISO obraz.", .de: "[Bereit] USB-Laufwerk und Windows-ISO auswählen."], en: "[Ready] Select a USB drive and Windows ISO to start.") }
+    var donateLabel: String { t([.cs: "Podpořit", .sk: "Podporiť", .de: "Spenden", .fr: "Soutenir", .es: "Donar", .pl: "Wesprzyj"], en: "Donate") }
 
     var readyStatus: String { t([.cs: "Připraveno k zápisu", .sk: "Pripravené na zápis", .de: "Bereit zum Schreiben", .fr: "Prêt à écrire", .es: "Listo para escribir", .pl: "Gotowy do zapisu"], en: "Ready") }
     var startButton: String { t([.cs: "Start", .sk: "Štart", .de: "Start", .fr: "Démarrer", .es: "Iniciar", .pl: "Start"], en: "Start") }
