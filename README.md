@@ -28,11 +28,11 @@ Older Windows USB creators for macOS often break on **macOS 26 Tahoe** and **mac
 **WUF** is written from scratch in pure SwiftUI + AppKit for **macOS 13 Ventura through macOS 27 Golden Gate** as a **Universal Binary (`arm64` + `x86_64`)**:
 
 - **Zero quarantine friction on Tahoe & Golden Gate:** Deep-signed universal release bundle + 1-line Terminal installer (`curl`) that installs cleanly into `/Applications` without browser `com.apple.quarantine`.
-- **Handles > 4 GB `install.wim` out of the box (100% FAT32 + UEFI/Secure Boot):** Default **FAT32 (Auto-Split)** mode formats USB drives cleanly as MBR (no hidden EFI partition that can hijack Windows Boot Manager) and automatically splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required). Also supports ExFAT and automatic UEFI bootloader extraction for Windows 7 ISOs.
-- **Minimal single-window UI:** Pick your `.iso`, pick your USB drive, toggle Windows 11 patches (`autounattend.xml`), hit **Start** — with live inline logs and MB/s progress right in one compact window.
-- **ISO Inspector & SHA-256:** Drag and drop any Windows `.iso` to automatically detect OS version, architecture (`x64` / `ARM64`), `install.wim` size, UEFI boot files, and verify SHA-256.
+- **Handles > 4 GB `install.wim` out of the box (100% FAT32 + UEFI/Secure Boot):** Automatically formats USB drives cleanly as MBR + FAT32 (no hidden EFI partition that can hijack Windows Boot Manager) and splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required), with automatic ExFAT fallback only for solid > 4 GB `install.esd` images.
+- **Minimal single-window UI:** Pick your USB drive, drop or pick your `.iso`, toggle Windows 11 patches (`autounattend.xml`), hit **Start** — with live inline logs and progress bar right in one compact window.
+- **Automatic ISO detection:** Drag and drop any Windows 10 or 11 `.iso` to automatically detect OS version and `install.wim` size, and apply Windows User Experience tweaks (bypass TPM 2.0 / Secure Boot / RAM / CPU, skip Microsoft Account & privacy questions, disable automatic BitLocker).
 - **Safe USB-only drive picker:** Hard-blocks internal Mac SSDs and virtual disk images so you can never wipe your system drive by mistake.
-- **Native Liquid Glass UI & 16 languages:** Built for macOS Tahoe & Golden Gate with adaptive Light & Dark Mode, live MB/s transfer progress, and automatic language detection.
+- **16 languages & native macOS UI:** English default with quick language switcher, adaptive Light & Dark Mode, and Universal Binary (`arm64` + `x86_64`).
 
 ---
 

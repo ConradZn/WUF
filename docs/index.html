@@ -65,6 +65,8 @@ html {
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: ease; }
 
+html, body { overflow-x: clip; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -248,9 +250,9 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
-  padding-top: 132px;
-  padding-bottom: 0;
+  gap: 26px;
+  padding-top: 124px;
+  padding-bottom: 64px;
   text-align: center;
 }
 
@@ -470,7 +472,7 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
 .hero-stage {
   position: relative;
   width: 100%;
-  margin-top: 22px;
+  margin-top: 20px;
   padding-bottom: 0;
   display: flex;
   justify-content: center;
@@ -478,11 +480,16 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
 }
 
 .hero-stage.stage-single .stage-main {
-  width: min(100%, 880px);
-  border-radius: 16px 16px 0 0;
+  width: fit-content;
+  max-width: min(100%, 880px);
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 -4px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255,255,255,0.18);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(255,255,255,0.16);
   animation: stage-rise 0.78s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.hero-stage.stage-single.stage-compact .stage-main {
+  max-width: min(100%, 440px);
 }
 
 .hero-stage.stage-single .stage-main img {
@@ -493,40 +500,38 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
 
 .hero-stage.stage-trio {
   position: relative;
-  height: 426px;
-  overflow: hidden;
+  width: 100%;
+  padding-top: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
 }
 
 .hero-stage.stage-trio .stage-win {
-  position: absolute;
-  bottom: -14px;
-  left: 50%;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.18);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.16);
   animation: stage-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .hero-stage.stage-trio .stage-center {
+  position: relative;
   z-index: 3;
-  width: 640px;
-  margin-left: -320px;
-  top: 12px;
-  bottom: auto;
+  width: min(58%, 640px);
 }
 
 .hero-stage.stage-trio .stage-left,
 .hero-stage.stage-trio .stage-right {
+  position: absolute;
+  bottom: 14px;
   z-index: 2;
-  width: 470px;
-  top: 108px;
-  bottom: auto;
-  opacity: 0.94;
+  width: min(39%, 430px);
+  opacity: 0.92;
   animation-delay: 0.1s;
 }
 
-.hero-stage.stage-trio .stage-left  { margin-left: -600px; }
-.hero-stage.stage-trio .stage-right { margin-left: 130px; }
+.hero-stage.stage-trio .stage-left  { left: 0; }
+.hero-stage.stage-trio .stage-right { right: 0; }
 
 .hero-stage.stage-trio img {
   display: block;
@@ -544,9 +549,10 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
 
 /* --- Section Typography --- */
 .page-body h2, .closing h2 {
-  font-size: clamp(32px, 4.1vw, 58px);
-  line-height: 1.06;
-  letter-spacing: -0.038em;
+  font-size: clamp(28px, 3.3vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.034em;
+  overflow-wrap: break-word;
 }
 
 /* --- Full-Bleed Tinted Bands --- */
@@ -561,9 +567,10 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
 .feature {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 64px;
+  gap: clamp(32px, 4.2vw, 64px);
   align-items: center;
-  padding: 96px 0;
+  padding-top: 96px;
+  padding-bottom: 96px;
 }
 
 .feature-flip {
@@ -574,8 +581,9 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
   max-width: 540px;
-  font-size: 19px;
+  font-size: 18px;
 }
 
 .feature-shot {
@@ -597,19 +605,78 @@ body.scrolled .theme-toggle::after { background: var(--brand); }
   height: auto;
 }
 
+/* --- Native Console Preview Card (WUF v1.2) --- */
+.console-card {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #141923;
+  color: #dbe4f2;
+  box-shadow: var(--shot-shadow);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: left;
+}
+.console-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  background: #1b2230;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9aa8c0;
+}
+.console-dots { display: inline-flex; gap: 7px; }
+.console-dots span { width: 11px; height: 11px; border-radius: 50%; }
+.console-dots span:nth-child(1) { background: #ff5f57; }
+.console-dots span:nth-child(2) { background: #febc2e; }
+.console-dots span:nth-child(3) { background: #28c840; }
+.console-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-x: auto;
+}
+.console-line { white-space: pre-wrap; word-break: break-word; }
+.c-tag { color: #38bdf8; font-weight: 600; }
+.c-ok  { color: #4ade80; font-weight: 600; }
+.c-dim { color: #8c9bb5; }
+.console-prog {
+  margin-top: 12px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+}
+.console-prog > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+
 /* --- Statement Band (editorial big headline + copy) --- */
 .statement {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 64px;
+  gap: clamp(28px, 4.2vw, 64px);
   align-items: end;
-  padding: 108px 0;
-  font-size: 20px;
+  padding-top: 108px;
+  padding-bottom: 108px;
+  font-size: 19px;
 }
 
+.statement > * { min-width: 0; }
+
 .statement h2 {
-  font-size: clamp(38px, 5.4vw, 76px);
-  line-height: 1.02;
+  font-size: clamp(32px, 4.4vw, 64px);
+  line-height: 1.04;
 }
 
 /* --- Overview Grid (3-col facts or 4-col numbered steps) --- */
@@ -856,20 +923,18 @@ footer {
 
 /* --- Responsive --- */
 @media (max-width: 1060px) {
-  .feature, .feature-flip { gap: 44px; padding: 76px 0; }
-  .hero-stage.stage-trio { height: 390px; }
-  .hero-stage.stage-trio .stage-center { width: 520px; margin-left: -260px; }
+  .feature, .feature-flip { gap: 36px; padding-top: 76px; padding-bottom: 76px; }
+  .hero-stage.stage-trio .stage-center { width: min(64%, 520px); }
   .hero-stage.stage-trio .stage-left,
-  .hero-stage.stage-trio .stage-right { width: 380px; top: 96px; }
-  .hero-stage.stage-trio .stage-left  { margin-left: -490px; }
-  .hero-stage.stage-trio .stage-right { margin-left: 110px; }
+  .hero-stage.stage-trio .stage-right { width: min(38%, 340px); bottom: 10px; }
 }
 
 @media (max-width: 880px) {
   .feature, .feature-flip {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
-    padding: 68px 0;
+    padding-top: 68px;
+    padding-bottom: 68px;
   }
   .feature-copy { max-width: none; }
   .feature-shot { order: 2; }
@@ -891,10 +956,9 @@ footer {
   body.scrolled nav { height: 60px; }
   .nav-right { gap: 16px; }
   .nav-link.hide-sm { display: none; }
-  .hero .wrap { padding-top: 100px; gap: 22px; }
+  .hero .wrap { padding-top: 96px; padding-bottom: 48px; gap: 20px; }
   .cta-row { width: 100%; flex-direction: column; align-items: stretch; }
-  .hero-stage.stage-trio { height: 270px; }
-  .hero-stage.stage-trio .stage-center { width: 92%; left: 4%; margin-left: 0; top: 8px; }
+  .hero-stage.stage-trio .stage-center { width: 100%; }
   .hero-stage.stage-trio .stage-left,
   .hero-stage.stage-trio .stage-right { display: none; }
   .overview-steps { grid-template-columns: minmax(0, 1fr); }
@@ -1026,9 +1090,9 @@ footer {
           </p>
         </div>
         
-          <div class="hero-stage stage-single" id="screenshots">
+          <div class="hero-stage stage-single stage-compact" id="screenshots">
             <div class="stage-main">
-              <img src="screenshots/main.png" alt="WUF minimal Windows USB flasher on macOS" fetchpriority="high" style="max-width:460px;margin:0 auto;">
+              <img src="screenshots/main.png" alt="WUF v1.2 minimal Windows USB flasher on macOS" fetchpriority="high">
             </div>
           </div>
       </div>
@@ -1039,23 +1103,36 @@ footer {
           <div class="wrap feature">
             <div class="feature-copy">
             <h2>Over 4 GB install.wim? Split automatically for Secure Boot.</h2>
-            <p>Windows 11 images ship with <code>install.wim</code> files well above FAT32’s 4 GB limit. WUF bundles a Universal <code>wimlib-imagex</code> binary to split them cleanly into Microsoft-native <code>.swm</code> chunks — no Homebrew or Rosetta needed.</p>
-<p>The resulting FAT32 USB drive boots natively on every UEFI PC with Secure Boot enabled, including Windows 11 26H2 and newer. UEFI Dual-Partition and Single ExFAT modes are also built in.</p>
+            <p>Windows 11 images ship with <code>install.wim</code> files well above FAT32’s 4 GB limit. WUF formats your drive cleanly as MBR + FAT32 (no hidden EFI partition to hijack Windows Boot Manager) and bundles a Universal <code>wimlib-imagex</code> binary to split <code>install.wim</code> into Microsoft-native <code>.swm</code> chunks automatically.</p>
+<p>Zero partition-scheme guesswork, zero Homebrew, and zero Rosetta — just pick your drive, pick your ISO, and click Start.</p>
           </div>
-<div class="feature-shot">
-            <img src="screenshots/main.png" alt="WUF main interface with ISO inspector, partition mode, and Windows 11 tweaks" loading="lazy" decoding="async">
+<div class="feature-shot shot-compact">
+            <img src="screenshots/main.png" alt="WUF v1.2 compact single-window interface on macOS" loading="lazy" decoding="async">
           </div>
           </div>
         </section>
         <section class="band band-2" id="live-flash">
           <div class="wrap feature feature-flip">
-            <div class="feature-shot">
-            <img src="screenshots/flash-live.png" alt="WUF live USB flashing with MB/s transfer speed" loading="lazy" decoding="async">
-          </div>
+            <div class="console-card" aria-label="WUF v1.2 live flashing output">
+              <div class="console-bar">
+                <span class="console-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>WUF v1.2 · Live Flash Log</span>
+                <span>UEFI · MBR · FAT32</span>
+              </div>
+              <div class="console-body">
+                <div class="console-line"><span class="c-tag">[ISO]</span> Win11_24H2_English_x64.iso <span class="c-dim">(5.42 GB · install.wim 4.86 GB)</span></div>
+                <div class="console-line"><span class="c-tag">[Start]</span> Formatting /dev/disk4 (FAT32, MBR — WUFWIN)…</div>
+                <div class="console-line"><span class="c-tag">[Split]</span> Splitting install.wim &gt; 4 GB into install.swm + install2.swm…</div>
+                <div class="console-line"><span class="c-ok">[OK]</span> Copied UEFI boot files &amp; Windows setup payload <span class="c-dim">(48.2 MB/s)</span></div>
+                <div class="console-line"><span class="c-ok">[OK]</span> Wrote autounattend.xml <span class="c-dim">(TPM/Secure Boot/RAM bypass · local account · no BitLocker)</span></div>
+                <div class="console-line"><span class="c-ok">[Done]</span> Bootable Windows USB is ready. Safe to eject.</div>
+                <div class="console-prog" aria-hidden="true"><span></span></div>
+              </div>
+            </div>
 <div class="feature-copy">
-            <h2>ISO Inspector, SHA-256, and live MB/s progress</h2>
-            <p>Drop any Windows <code>.iso</code> to inspect OS edition, architecture (x64 / ARM64), <code>install.wim</code> size, UEFI boot files, and verify SHA-256 before writing a single byte.</p>
-<p>WUF’s drive picker hard-blocks internal Mac SSDs and virtual disk images so you can never erase your system drive by mistake.</p>
+            <h2>Automatic ISO detection, live console, and safe drive targeting</h2>
+            <p>Drop any Windows 10 or 11 <code>.iso</code> onto the window — WUF detects the OS version and <code>install.wim</code> size, applies your selected Windows User Experience tweaks via <code>autounattend.xml</code>, and streams every step live in the built-in log console.</p>
+<p>Internal Mac SSDs and virtual disk images are hard-blocked at the hardware level so you can never erase your system drive by mistake.</p>
           </div>
           </div>
         </section>
@@ -1064,9 +1141,9 @@ footer {
           <div class="wrap">
             <h2>Windows 10 &amp; 11. Zero friction on modern macOS.</h2>
             <div class="overview-grid">
-              <div><h3>Built-in autounattend.xml</h3><p>Bypass TPM 2.0, Secure Boot, RAM & CPU checks, skip Microsoft Account (BypassNRO), disable automatic BitLocker, and preview the generated XML live.</p></div>
+              <div><h3>Built-in autounattend.xml</h3><p>One-click checkboxes to bypass TPM 2.0, Secure Boot, RAM &amp; CPU checks, skip Microsoft Account &amp; privacy screens (local account), and disable automatic BitLocker encryption.</p></div>
 <div><h3>Zero quarantine hassle</h3><p>Deep-signed universal bundle plus a 1-line <code>curl</code> installer that avoids Tahoe &amp; Golden Gate browser quarantine warnings.</p></div>
-<div><h3>16 languages &amp; Liquid Glass</h3><p>Native SwiftUI + AppKit interface with adaptive Light & Dark Mode and automatic language detection.</p></div>
+<div><h3>16 languages &amp; minimal UI</h3><p>Clean Rufus-inspired SwiftUI + AppKit window with English default, quick language switcher, and adaptive Light &amp; Dark Mode.</p></div>
             </div>
             
           </div>
@@ -1080,8 +1157,8 @@ footer {
         </section>
     
         <div class="wrap pair">
-          <section><h2>Three flexible partition modes</h2><p>Use FAT32 + Auto-Split (default, 100% Secure Boot), UEFI Dual-Partition (FAT32 + ExFAT), or Single ExFAT depending on your target PC.</p></section>
-<section><h2>Safe USB-only targeting</h2><p>Internal drives and disk images are excluded at the hardware level. Only removable USB drives can be selected for flashing.</p></section>
+          <section><h2>MBR + FAT32 Auto-Split by default</h2><p>Formats drives cleanly without a hidden EFI partition that can confuse Windows Setup, automatically splitting <code>install.wim</code> &gt; 4 GB for 100% UEFI &amp; Secure Boot compatibility (with automatic ExFAT fallback for solid &gt; 4 GB <code>install.esd</code>).</p></section>
+<section><h2>Safe USB-only targeting</h2><p>Internal drives and disk images are excluded at the hardware level. Only removable external USB drives (≥ 8 GB) can be selected for flashing.</p></section>
         </div>
     
     
