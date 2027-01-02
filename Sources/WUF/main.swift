@@ -7,11 +7,11 @@ struct WUFApp: App {
     @StateObject private var store = WUFStore()
 
     var body: some Scene {
-        WindowGroup("WUF — Windows USB Flasher") {
+        WindowGroup("WUF") {
             WUFMainView(store: store)
         }
-        .windowStyle(.automatic)
-        .defaultSize(width: 760, height: 440)
+        .windowStyle(.titleBar)
+        .defaultSize(width: 460, height: 560)
         .commands {
             CommandGroup(replacing: .newItem) {}
         }

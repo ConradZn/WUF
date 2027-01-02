@@ -1,8 +1,7 @@
 import Foundation
 
 enum USBPartitionMode: String, CaseIterable, Identifiable, Sendable {
-    case uefiDual    // MBR (or GPT -noEFI >2TiB): 1.5GB FAT32 (WUFBOOT) + ExFAT (WUFDATA) — No USB EFI partition!
-    case fat32Split  // MBR (or GPT -noEFI >2TiB): Single FAT32 (WUFWIN), splits >4GB install.wim via wimlib-imagex
+    case fat32Split  // MBR (or GPT -noEFI >2TiB): Single FAT32 (WUFWIN), auto-splits >4GB install.wim via wimlib-imagex
     case exfatSingle // MBR (or GPT -noEFI >2TiB): Single ExFAT (WUFWIN)
     var id: String { rawValue }
 }
@@ -94,20 +93,9 @@ enum USBFlasherEngine {
         onLog("Formatting /dev/\(drive.deviceID) (\(drive.mediaName)) using \(mode.rawValue)…")
         onProgress(FlashProgress(fraction: 0.06, statusText: "Partitioning \(drive.mediaName)…", bytesCopied: 0, totalBytes: iso.fileSizeBytes, speedMBps: 0))
 
-        // Use MBR for <= 2 TiB drives (exact Microsoft Media Creation Tool / Rufus layout, 100% UEFI + Secure Boot)
-        // and GPT with -noEFI for > 2 TiB drives. Never let macOS diskutil create a hidden 200 MB EFI System Partition
-        // on the USB drive — otherwise Windows Setup can mistake it for the PC's ESP and write Windows Boot Manager
-        // onto the USB stick instead of the target SSD, leaving Windows unbootable after unplugging the USB!
         let useGPTNoEFI = drive.sizeBytes > 2_199_023_255_552
         let diskCmd: String
         switch mode {
-        case .uefiDual:
-            // Partition 1: 1.5 GB FAT32 for UEFI boot + boot.wim; Partition 2: ExFAT for full Windows installer
-            if useGPTNoEFI {
-                diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil partitionDisk -noEFI /dev/\(drive.deviceID) GPT MS-DOS WUFBOOT 1500M ExFAT WUFDATA R"
-            } else {
-                diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil partitionDisk /dev/\(drive.deviceID) MBR MS-DOS WUFBOOT 1500M ExFAT WUFDATA R"
-            }
         case .fat32Split:
             if useGPTNoEFI {
                 diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil eraseDisk -noEFI MS-DOS WUFWIN GPT /dev/\(drive.deviceID)"
@@ -121,7 +109,7 @@ enum USBFlasherEngine {
                 diskCmd = "/usr/sbin/diskutil unmountDisk force /dev/\(drive.deviceID) && /usr/sbin/diskutil eraseDisk ExFAT WUFWIN MBR /dev/\(drive.deviceID)"
             }
         }
-        onLog("Partition scheme: \(useGPTNoEFI ? "GPT (-noEFI, >2 TB)" : "MBR (UEFI-compatible, no USB EFI partition)")")
+        onLog("[Start] Formatting /dev/\(drive.deviceID) (\(mode == .fat32Split ? "FAT32" : "ExFAT"), \(useGPTNoEFI ? "GPT -noEFI" : "MBR"))…")
 
         let osaScript = "do shell script \"\(diskCmd)\" with administrator privileges with prompt \"WUF needs administrator permission to format \(drive.mediaName) (/dev/\(drive.deviceID)).\""
         let (fmtCode, fmtOut, fmtErr) = runProcess("/usr/bin/osascript", ["-e", osaScript])
@@ -139,73 +127,49 @@ enum USBFlasherEngine {
 
         let fm = FileManager.default
         let startTime = Date()
+        let targetVol = try waitForVolume(named: "WUFWIN", timeout: 12)
+        fm.createFile(atPath: targetVol.appendingPathComponent(".metadata_never_index").path, contents: nil)
+        onLog("[OK] Mounted WUFWIN at \(targetVol.path)")
+
+        let allFiles = enumerateFiles(in: isoMP)
+        let totalBytes = allFiles.reduce(UInt64(0)) { $0 + $1.1 }
+
+        // Check free space on target volume before copying
+        if let avail = try? targetVol.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity,
+           UInt64(max(0, avail)) < totalBytes {
+            let needGB = String(format: "%.1f", Double(totalBytes) / 1_000_000_000.0)
+            let haveGB = String(format: "%.1f", Double(avail) / 1_000_000_000.0)
+            throw USBFlasherError.copyFailed("Not enough space on USB drive (need \(needGB) GB, available \(haveGB) GB).")
+        }
+
+        var copied: UInt64 = 0
 
         switch mode {
-        case .uefiDual:
-            let bootVol = try waitForVolume(named: "WUFBOOT", timeout: 12)
-            let dataVol = try waitForVolume(named: "WUFDATA", timeout: 12)
-            fm.createFile(atPath: bootVol.appendingPathComponent(".metadata_never_index").path, contents: nil)
-            fm.createFile(atPath: dataVol.appendingPathComponent(".metadata_never_index").path, contents: nil)
-            onLog("Mounted WUFBOOT at \(bootVol.path) and WUFDATA at \(dataVol.path)")
-
-            // Gather files for WUFBOOT (everything except sources/install.*) + full ISO for WUFDATA
-            let allFiles = enumerateFiles(in: isoMP)
-            let bootFiles = allFiles.filter { rel, _ in
-                let l = rel.lowercased()
-                return !(l.hasPrefix("sources/install.") || l.hasPrefix("sources/install_"))
-            }
-            let totalBytes = bootFiles.reduce(UInt64(0)) { $0 + $1.1 } + allFiles.reduce(UInt64(0)) { $0 + $1.1 }
-            var copied: UInt64 = 0
-
-            onLog("Copying UEFI boot files & boot.wim to WUFBOOT…")
-            try copyFileList(
-                bootFiles, from: isoMP, to: bootVol,
-                alreadyCopied: &copied, totalBytes: totalBytes, startTime: startTime,
-                label: "Writing UEFI boot files…", cancelToken: cancelToken, onProgress: onProgress
-            )
-
-            onLog("Copying full Windows installer & install.wim to WUFDATA…")
-            try copyFileList(
-                allFiles, from: isoMP, to: dataVol,
-                alreadyCopied: &copied, totalBytes: totalBytes, startTime: startTime,
-                label: "Writing Windows installation files…", cancelToken: cancelToken, onProgress: onProgress
-            )
-
-            if tweaks.isAnyEnabled {
-                let xml = UnattendGenerator.generateXML(config: tweaks, architecture: iso.architecture)
-                try xml.write(to: bootVol.appendingPathComponent("autounattend.xml"), atomically: true, encoding: .utf8)
-                try xml.write(to: dataVol.appendingPathComponent("autounattend.xml"), atomically: true, encoding: .utf8)
-                onLog("Wrote autounattend.xml (Windows 11 tweaks) to WUFBOOT & WUFDATA.")
-            }
-
         case .fat32Split:
-            let targetVol = try waitForVolume(named: "WUFWIN", timeout: 12)
-            fm.createFile(atPath: targetVol.appendingPathComponent(".metadata_never_index").path, contents: nil)
-            onLog("Mounted WUFWIN at \(targetVol.path)")
-
-            let allFiles = enumerateFiles(in: isoMP)
             let shouldSplit = iso.needsSplitForFAT32
             let copyFiles = shouldSplit ? allFiles.filter { rel, _ in
                 let l = rel.lowercased()
                 return l != "sources/install.wim" && l != "sources/install.esd"
             } : allFiles
 
-            let totalBytes = allFiles.reduce(UInt64(0)) { $0 + $1.1 }
-            var copied: UInt64 = 0
-
+            onLog("[Start] Copying Windows files to WUFWIN…")
             try copyFileList(
                 copyFiles, from: isoMP, to: targetVol,
                 alreadyCopied: &copied, totalBytes: totalBytes, startTime: startTime,
-                label: "Copying Windows files…", cancelToken: cancelToken, onProgress: onProgress
+                label: "Copying", cancelToken: cancelToken, onProgress: onProgress
             )
+            onLog("[OK] Copied \(copyFiles.count) installation files.")
 
             if shouldSplit, let wimlib = wimlibPath {
                 if cancelToken.isCancelled { throw USBFlasherError.cancelled }
                 let srcWim = findInstallImage(in: isoMP)!
+                if srcWim.pathExtension.lowercased() == "esd" {
+                    throw USBFlasherError.copyFailed("install.esd is larger than 4 GB and uses solid compression that cannot be split for FAT32. Switch File System to ExFAT.")
+                }
                 let dstSources = targetVol.appendingPathComponent("sources", isDirectory: true)
                 try fm.createDirectory(at: dstSources, withIntermediateDirectories: true)
                 let dstSwm = dstSources.appendingPathComponent("install.swm")
-                onLog("Splitting \(srcWim.lastPathComponent) (>4 GB) into 3.8 GB .swm chunks via wimlib-imagex…")
+                onLog("[Start] Splitting \(srcWim.lastPathComponent) (>4 GB) into .swm chunks…")
                 try runWimSplitWithProgress(
                     wimlib: wimlib,
                     srcWim: srcWim,
@@ -218,34 +182,42 @@ enum USBFlasherEngine {
                     onProgress: onProgress
                 )
                 copied += iso.installImageSizeBytes
-                onLog("Split install.swm completed.")
-            }
-
-            if tweaks.isAnyEnabled {
-                let xml = UnattendGenerator.generateXML(config: tweaks, architecture: iso.architecture)
-                try xml.write(to: targetVol.appendingPathComponent("autounattend.xml"), atomically: true, encoding: .utf8)
-                onLog("Wrote autounattend.xml to WUFWIN.")
+                onLog("[OK] Split install.wim → install.swm completed.")
             }
 
         case .exfatSingle:
-            let targetVol = try waitForVolume(named: "WUFWIN", timeout: 12)
-            fm.createFile(atPath: targetVol.appendingPathComponent(".metadata_never_index").path, contents: nil)
-            onLog("Mounted WUFWIN at \(targetVol.path)")
-            let allFiles = enumerateFiles(in: isoMP)
-            let totalBytes = allFiles.reduce(UInt64(0)) { $0 + $1.1 }
-            var copied: UInt64 = 0
-
+            onLog("[Start] Copying Windows files to WUFWIN (ExFAT)…")
             try copyFileList(
                 allFiles, from: isoMP, to: targetVol,
                 alreadyCopied: &copied, totalBytes: totalBytes, startTime: startTime,
-                label: "Copying Windows files…", cancelToken: cancelToken, onProgress: onProgress
+                label: "Copying", cancelToken: cancelToken, onProgress: onProgress
             )
+            onLog("[OK] Copied \(allFiles.count) installation files.")
+        }
 
-            if tweaks.isAnyEnabled {
-                let xml = UnattendGenerator.generateXML(config: tweaks, architecture: iso.architecture)
-                try xml.write(to: targetVol.appendingPathComponent("autounattend.xml"), atomically: true, encoding: .utf8)
-                onLog("Wrote autounattend.xml to WUFWIN.")
+        // WinDiskWriter-style EFI bootloader extraction for older Windows 7/Vista ISOs missing efi/boot/bootx64.efi
+        if !iso.hasUEFIBoot, let wimlib = wimlibPath, let srcWim = findInstallImage(in: isoMP) {
+            let efiBootDir = targetVol.appendingPathComponent("efi/boot", isDirectory: true)
+            try? fm.createDirectory(at: efiBootDir, withIntermediateDirectories: true)
+            onLog("[Start] Extracting UEFI bootloader (bootmgfw.efi → efi/boot/bootx64.efi)…")
+            let (rc, _, _) = runProcess(wimlib, [
+                "extract", srcWim.path, "1",
+                "/Windows/Boot/EFI/bootmgfw.efi",
+                "--dest-dir=\(efiBootDir.path)", "--no-acls", "--no-attributes"
+            ])
+            let extracted = efiBootDir.appendingPathComponent("bootmgfw.efi")
+            let bootx64 = efiBootDir.appendingPathComponent("bootx64.efi")
+            if rc == 0, fm.fileExists(atPath: extracted.path) {
+                try? fm.removeItem(at: bootx64)
+                try? fm.moveItem(at: extracted, to: bootx64)
+                onLog("[OK] Added UEFI bootloader efi/boot/bootx64.efi.")
             }
+        }
+
+        if tweaks.isAnyEnabled {
+            let xml = UnattendGenerator.generateXML(config: tweaks, architecture: iso.architecture)
+            try xml.write(to: targetVol.appendingPathComponent("autounattend.xml"), atomically: true, encoding: .utf8)
+            onLog("[OK] Wrote autounattend.xml (Windows 11 patches).")
         }
 
         // Flush filesystem caches and cleanly eject

@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://conradzn.github.io/WUF/"><strong>Website</strong></a> ·
-  <a href="https://github.com/ConradZn/WUF/releases/latest">Download v1.1</a> ·
+  <a href="https://github.com/ConradZn/WUF/releases/latest">Download v1.2</a> ·
   <a href="#quick-install-zero-quarantine-on-tahoe--golden-gate">Quick Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from Source</a>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/flash-live.png" width="820" alt="WUF — Windows USB Flasher on macOS" />
+  <img src="docs/screenshots/main.png" width="460" alt="WUF — Minimal Windows USB Flasher on macOS" />
 </p>
 
 ## Why WUF?
@@ -28,8 +28,8 @@ Older Windows USB creators for macOS often break on **macOS 26 Tahoe** and **mac
 **WUF** is written from scratch in pure SwiftUI + AppKit for **macOS 13 Ventura through macOS 27 Golden Gate** as a **Universal Binary (`arm64` + `x86_64`)**:
 
 - **Zero quarantine friction on Tahoe & Golden Gate:** Deep-signed universal release bundle + 1-line Terminal installer (`curl`) that installs cleanly into `/Applications` without browser `com.apple.quarantine`.
-- **Handles > 4 GB `install.wim` out of the box (100% FAT32 + Secure Boot):** Default **FAT32 + Auto-Split** mode automatically splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required) — works on every UEFI PC with Secure Boot enabled, including Windows 11 26H2 and newer. Also includes UEFI Dual-Partition (FAT32 + ExFAT) and Single ExFAT modes.
-- **Built-in Windows 11 `autounattend.xml` generator:** Toggle TPM 2.0 / Secure Boot / RAM / CPU bypass, skip Microsoft Account (`BypassNRO` local account), disable automatic BitLocker encryption, skip telemetry/OOBE prompts, or pre-create a local Administrator user — with a live XML preview before flashing.
+- **Handles > 4 GB `install.wim` out of the box (100% FAT32 + UEFI/Secure Boot):** Default **FAT32 (Auto-Split)** mode formats USB drives cleanly as MBR (no hidden EFI partition that can hijack Windows Boot Manager) and automatically splits `install.wim` files over 4 GB into Microsoft-native `.swm` chunks using a bundled Universal `wimlib-imagex` binary (zero Homebrew required). Also supports ExFAT and automatic UEFI bootloader extraction for Windows 7 ISOs.
+- **Minimal single-window UI:** Pick your `.iso`, pick your USB drive, toggle Windows 11 patches (`autounattend.xml`), hit **Start** — with live inline logs and MB/s progress right in one compact window.
 - **ISO Inspector & SHA-256:** Drag and drop any Windows `.iso` to automatically detect OS version, architecture (`x64` / `ARM64`), `install.wim` size, UEFI boot files, and verify SHA-256.
 - **Safe USB-only drive picker:** Hard-blocks internal Mac SSDs and virtual disk images so you can never wipe your system drive by mistake.
 - **Native Liquid Glass UI & 16 languages:** Built for macOS Tahoe & Golden Gate with adaptive Light & Dark Mode, live MB/s transfer progress, and automatic language detection.
@@ -44,7 +44,7 @@ Install directly to `/Applications/WUF.app` without Safari/Chrome quarantine war
 curl -fsSL https://raw.githubusercontent.com/ConradZn/WUF/main/install.sh | sh
 ```
 
-Or download **`WUF-v1.1.dmg`** / **`WUF-v1.1.zip`** manually from [GitHub Releases](https://github.com/ConradZn/WUF/releases/latest) and drag **`WUF.app`** into `/Applications`.
+Or download **`WUF-v1.2.dmg`** / **`WUF-v1.2.zip`** manually from [GitHub Releases](https://github.com/ConradZn/WUF/releases/latest) and drag **`WUF.app`** into `/Applications`.
 
 ---
 
@@ -58,7 +58,7 @@ cd WUF
 ./build_app.sh
 ```
 
-Produces a verified Universal Binary (`x86_64` + `arm64`) at `build/WUF.app`, plus `build/WUF-v1.1.dmg` and `build/WUF-v1.1.zip`.
+Produces a verified Universal Binary (`x86_64` + `arm64`) at `build/WUF.app`, plus `build/WUF-v1.2.dmg` and `build/WUF-v1.2.zip`.
 
 ---
 

@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_NAME="WUF"
 BUNDLE_ID="io.github.conradzn.wuf"
-VERSION="1.1.0"
-BUILD_NUM="2"
+VERSION="1.2.0"
+BUILD_NUM="3"
 
 BUILD_DIR="${ROOT_DIR}/build"
 APP_DIR="${BUILD_DIR}/${APP_NAME}.app"
@@ -144,16 +144,16 @@ fi
 codesign --force --deep --sign - --identifier "${BUNDLE_ID}" "${APP_DIR}"
 codesign --verify --deep --strict "${APP_DIR}"
 
-echo "==> Packaging WUF-v1.1.zip & WUF-v1.1.dmg..."
-rm -f "${BUILD_DIR}/WUF-v1.1.zip" "${BUILD_DIR}/WUF-v1.1.dmg"
-ditto -c -k --sequesterRsrc --keepParent "${APP_DIR}" "${BUILD_DIR}/WUF-v1.1.zip"
+echo "==> Packaging WUF-v1.2.zip & WUF-v1.2.dmg..."
+rm -f "${BUILD_DIR}/WUF-v1.2.zip" "${BUILD_DIR}/WUF-v1.2.dmg"
+ditto -c -k --sequesterRsrc --keepParent "${APP_DIR}" "${BUILD_DIR}/WUF-v1.2.zip"
 
 DMG_STAGE="$(mktemp -d)"
 cp -R "${APP_DIR}" "${DMG_STAGE}/WUF.app"
 ln -s /Applications "${DMG_STAGE}/Applications"
-hdiutil create -volname "WUF" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${BUILD_DIR}/WUF-v1.1.dmg" >/dev/null
+hdiutil create -volname "WUF" -srcfolder "${DMG_STAGE}" -ov -format UDZO "${BUILD_DIR}/WUF-v1.2.dmg" >/dev/null
 rm -rf "${DMG_STAGE}"
 
 lipo -info "${MACOS_DIR}/${APP_NAME}"
-ls -lh "${BUILD_DIR}/WUF-v1.1.dmg" "${BUILD_DIR}/WUF-v1.1.zip"
+ls -lh "${BUILD_DIR}/WUF-v1.2.dmg" "${BUILD_DIR}/WUF-v1.2.zip"
 echo "==> Done!"
