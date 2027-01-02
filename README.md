@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://conradzn.github.io/WUF/"><strong>Website</strong></a> ·
-  <a href="https://github.com/ConradZn/WUF/releases/latest">Download v1.0</a> ·
+  <a href="https://github.com/ConradZn/WUF/releases/latest">Download v1.1</a> ·
   <a href="#quick-install-zero-quarantine-on-tahoe--golden-gate">Quick Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from Source</a>
@@ -44,7 +44,7 @@ Install directly to `/Applications/WUF.app` without Safari/Chrome quarantine war
 curl -fsSL https://raw.githubusercontent.com/ConradZn/WUF/main/install.sh | sh
 ```
 
-Or download **`WUF-v1.0.dmg`** / **`WUF-v1.0.zip`** manually from [GitHub Releases](https://github.com/ConradZn/WUF/releases/latest) and drag **`WUF.app`** into `/Applications`.
+Or download **`WUF-v1.1.dmg`** / **`WUF-v1.1.zip`** manually from [GitHub Releases](https://github.com/ConradZn/WUF/releases/latest) and drag **`WUF.app`** into `/Applications`.
 
 ---
 
@@ -58,7 +58,7 @@ cd WUF
 ./build_app.sh
 ```
 
-Produces a verified Universal Binary (`x86_64` + `arm64`) at `build/WUF.app`, plus `build/WUF-v1.0.dmg` and `build/WUF-v1.0.zip`.
+Produces a verified Universal Binary (`x86_64` + `arm64`) at `build/WUF.app`, plus `build/WUF-v1.1.dmg` and `build/WUF-v1.1.zip`.
 
 ---
 

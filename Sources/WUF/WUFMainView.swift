@@ -64,7 +64,7 @@ struct WUFMainView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("WUF")
                             .font(.system(size: 16, weight: .bold))
-                        Text("v1.0 · USB Flasher")
+                        Text("v1.1 · USB Flasher")
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
